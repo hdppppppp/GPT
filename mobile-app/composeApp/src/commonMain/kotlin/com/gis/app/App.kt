@@ -64,41 +64,45 @@ fun App() {
                     crashLog = null
                 },
             )
-            return
+        } else {
+            MainContent()
         }
+    }
+}
 
-        // null = 启动探测中：调一次任务接口判断本地会话 Cookie 是否仍有效
-        var loggedIn by remember { mutableStateOf<Boolean?>(null) }
-        var username by remember { mutableStateOf("") }
+@Composable
+private fun MainContent() {
+    // null = 启动探测中：调一次任务接口判断本地会话 Cookie 是否仍有效
+    var loggedIn by remember { mutableStateOf<Boolean?>(null) }
+    var username by remember { mutableStateOf("") }
 
-        LaunchedEffect(Unit) {
-            loggedIn = try {
-                GisApi.tasks()
-                true
-            } catch (e: ApiException) {
-                // 401 未登录；其他业务错误也先回登录页重新建立会话
-                false
-            } catch (e: Exception) {
-                false // 网络不可用等，先回登录页
-            }
+    LaunchedEffect(Unit) {
+        loggedIn = try {
+            GisApi.tasks()
+            true
+        } catch (e: ApiException) {
+            // 401 未登录；其他业务错误也先回登录页重新建立会话
+            false
+        } catch (e: Exception) {
+            false // 网络不可用等，先回登录页
         }
+    }
 
-        when (val state = loggedIn) {
-            null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-            false -> LoginScreen(onLoggedIn = { name ->
-                username = name
-                loggedIn = true
-            })
-            true -> MainScaffold(
-                username = username,
-                onLogout = {
-                    username = ""
-                    loggedIn = false
-                },
-            )
+    when (val state = loggedIn) {
+        null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
         }
+        false -> LoginScreen(onLoggedIn = { name ->
+            username = name
+            loggedIn = true
+        })
+        true -> MainScaffold(
+            username = username,
+            onLogout = {
+                username = ""
+                loggedIn = false
+            },
+        )
     }
 }
 
