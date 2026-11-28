@@ -18,21 +18,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.gis.app.network.GisApi
-import kotlinx.coroutines.launch
 
-/** 我的：账号信息 + 退出登录 */
+/**
+ * 「我的」页：Android 端使用 COUI 组件库（ColorOS 风格分组列表，见 androidMain），
+ * 其他平台回退到本文件的 Material3 实现。
+ */
 @Composable
-fun ProfileScreen(
-    username: String,
-    onLogout: () -> Unit,
-) {
-    val scope = rememberCoroutineScope()
+expect fun ProfileScreen(username: String, onLogout: () -> Unit)
+
+/** Material3 回退实现（iOS 等平台使用） */
+@Composable
+fun ProfileScreenFallback(username: String, onLogout: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -68,10 +68,7 @@ fun ProfileScreen(
         Button(
             onClick = {
                 // 退出：清空本地会话 Cookie 并回到登录页
-                scope.launch {
-                    GisApi.logout()
-                    onLogout()
-                }
+                onLogout()
             },
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.errorContainer,

@@ -28,6 +28,8 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             // Android 平台 HTTP 引擎（Ktor 3 必须显式指定引擎，否则启动即崩）
             implementation(libs.ktor.client.okhttp)
+            // 腾讯/社区 COUI 组件库（ColorOS 17 风格，仅 Android，要求 Android 12+）
+            implementation(libs.coui)
         }
         iosMain.dependencies {
             // iOS 平台 HTTP 引擎

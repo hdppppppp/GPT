@@ -7,8 +7,9 @@ coroutines = "1.10.2"
 kotlinxSerialization = "1.8.1"
 ktor = "3.1.2"
 coil = "3.1.0"
-androidCompileSdk = "35"
-androidMinSdk = "24"
+coui = "0.0.1-alpha20"
+androidCompileSdk = "36"
+androidMinSdk = "31"
 androidTargetSdk = "35"
 
 [libraries]
@@ -23,6 +24,7 @@ ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "kto
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-ktor3 = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
+coui = { module = "io.github.itoseo:coui", version.ref = "coui" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

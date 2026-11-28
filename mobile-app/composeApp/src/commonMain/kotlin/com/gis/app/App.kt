@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import com.gis.app.ui.screens.LoginScreen
 import com.gis.app.ui.screens.ProfileScreen
 import com.gis.app.ui.screens.WorksScreen
 import com.gis.app.ui.theme.GisTheme
+import kotlinx.coroutines.launch
 
 /** 底部导航的三个页签 */
 enum class AppTab(val label: String, val icon: ImageVector) {
@@ -75,6 +77,17 @@ private fun MainContent() {
     // null = 启动探测中：调一次任务接口判断本地会话 Cookie 是否仍有效
     var loggedIn by remember { mutableStateOf<Boolean?>(null) }
     var username by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+    // 退出登录：先清空服务端会话 Cookie，再回到登录页
+    fun doLogout(onDone: () -> Unit) {
+        scope.launch {
+            runCatching { GisApi.logout() }
+            username = ""
+            loggedIn = false
+            onDone()
+        }
+    }
 
     LaunchedEffect(Unit) {
         loggedIn = try {
@@ -98,10 +111,7 @@ private fun MainContent() {
         })
         true -> MainScaffold(
             username = username,
-            onLogout = {
-                username = ""
-                loggedIn = false
-            },
+            onLogout = { doLogout { } },
         )
     }
 }
