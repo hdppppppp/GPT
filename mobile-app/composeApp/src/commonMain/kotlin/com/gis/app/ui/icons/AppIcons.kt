@@ -3,7 +3,7 @@ package com.gis.app.ui.icons
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
 // 自绘 Material 图标（material-icons 库在新工具链中已被移除，用官方 path 数据自建，保证可用）
@@ -14,7 +14,10 @@ private fun materialIcon(name: String, pathData: String): ImageVector = ImageVec
     viewportWidth = 24f,
     viewportHeight = 24f,
 ).apply {
-    path(fill = SolidColor(Color.Black)) { pathData = addPathNodes(pathData) }
+    addPath(
+        pathData = addPathNodes(pathData),
+        fill = SolidColor(Color.Black),
+    )
 }.build()
 
 object AppIcons {
