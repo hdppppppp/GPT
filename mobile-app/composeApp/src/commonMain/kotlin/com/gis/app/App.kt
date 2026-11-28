@@ -39,9 +39,9 @@ import kotlinx.coroutines.launch
 
 /** 底部导航的三个页签 */
 enum class AppTab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Create("创作", androidx.compose.material.icons.Icons.Filled.Edit),
-    Works("作品", androidx.compose.material.icons.Icons.Filled.Image),
-    Profile("我的", androidx.compose.material.icons.Icons.Filled.Person),
+    Create("创作", com.gis.app.ui.icons.AppIcons.Create),
+    Works("作品", com.gis.app.ui.icons.AppIcons.Works),
+    Profile("我的", com.gis.app.ui.icons.AppIcons.Profile),
 }
 
 @Composable
