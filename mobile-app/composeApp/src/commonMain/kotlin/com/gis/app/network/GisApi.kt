@@ -3,6 +3,7 @@ package com.gis.app.network
 import io.ktor.client.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.cookies.*
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
@@ -111,10 +112,10 @@ object GisApi {
     }
 
     suspend fun logout() {
+        // 后端会下发 Max-Age=0 的 Set-Cookie 清除会话，本地存储随之失效
         runCatching {
             apiClient.post("$baseUrl/api/auth/logout")
         }
-        sessionCookies.removeAll()
     }
 
     /** 提交生成任务，返回已入库的任务记录 */

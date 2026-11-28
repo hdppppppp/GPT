@@ -90,7 +90,7 @@ fun CreateScreen(onCreated: () -> Unit) {
                 refUrls = ""
                 onCreated()
             } catch (e: ApiException) {
-                snackbar.showSnackbar(e.message)
+                snackbar.showSnackbar(e.message ?: "提交失败")
             } catch (e: Exception) {
                 snackbar.showSnackbar("网络请求失败，请检查网络与服务器地址")
             } finally {
