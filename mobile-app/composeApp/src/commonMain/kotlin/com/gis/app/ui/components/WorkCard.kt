@@ -11,13 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,12 +24,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.gis.app.network.TaskDto
+import com.gis.app.ui.screens.generationGradient
 import com.gis.app.ui.screens.generationGradient
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -143,45 +144,10 @@ fun WorkCard(task: TaskDto) {
                 )
             }
         }
-    }
-
-    if (showDetail) {
-        AlertDialog(
-            onDismissRequest = { showDetail = false },
-            confirmButton = {
-                TextButton(onClick = { showDetail = false }) { Text("关闭") }
-            },
-            title = { Text("作品详情") },
-            text = {
-                Column {
-                    if (task.status == "SUCCESS") {
-                        task.resultUrls.forEach { url ->
-                            AsyncImage(
-                                model = url,
-                                contentDescription = null,
-                                contentScale = ContentScale.FillWidth,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp)),
-                            )
-                            Spacer(Modifier.height(8.dp))
-                        }
-                    }
-                    Text(task.prompt, style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        buildString {
-                            append("模型：").appendLine(task.model)
-                            task.aspectRatio?.let { append("比例：").appendLine(it) }
-                            task.imageSize?.let { append("分辨率：").appendLine(it) }
-                            task.quality?.let { append("质量：").appendLine(it) }
-                            append("状态：").append(task.status)
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-        )
-    }
+    // 详情浮层：常驻组合，由 visible 控制显隐（保留退场动画）；平台各自实现
+    WorkDetailDialog(task = task, visible = showDetail, onDismiss = { showDetail = false })
 }
+
+/** 作品详情弹窗：Android 用 COUI Dialog（模糊材质），iOS 用 Material3 AlertDialog */
+@Composable
+expect fun WorkDetailDialog(task: TaskDto, visible: Boolean, onDismiss: () -> Unit)

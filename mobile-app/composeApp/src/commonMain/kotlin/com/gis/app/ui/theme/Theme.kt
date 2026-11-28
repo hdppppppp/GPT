@@ -1,13 +1,12 @@
 package com.gis.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 // C 端沉浸式深色主题（AI 绘画产品主流审美）
-private val DarkColors = darkColorScheme(
+val GisDarkColors = darkColorScheme(
     primary = Color(0xFFA78BFA),
     onPrimary = Color(0xFF17102B),
     primaryContainer = Color(0xFF3B2A66),
@@ -26,10 +25,10 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun GisTheme(content: @Composable () -> Unit) {
+fun GisDarkTheme(content: @Composable () -> Unit) {
     // App 内固定深色；如需跟随系统可改用 isSystemInDarkTheme() 分支
     MaterialTheme(
-        colorScheme = DarkColors,
+        colorScheme = GisDarkColors,
         content = content,
     )
 }

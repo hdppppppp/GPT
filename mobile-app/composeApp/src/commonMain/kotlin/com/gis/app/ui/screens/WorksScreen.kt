@@ -61,11 +61,6 @@ fun WorksScreen() {
     }
 
     Column(Modifier.fillMaxSize()) {
-        Text(
-            "我的作品",
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        )
         errorMsg?.let {
             Text(
                 it,

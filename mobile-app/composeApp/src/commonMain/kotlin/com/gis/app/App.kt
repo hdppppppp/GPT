@@ -11,17 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,30 +24,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gis.app.network.ApiException
 import com.gis.app.network.GisApi
+import com.gis.app.platform.AppShell
 import com.gis.app.platform.clearCrashLog
 import com.gis.app.platform.readCrashLog
 import com.gis.app.ui.screens.CreateScreen
 import com.gis.app.ui.screens.LoginScreen
 import com.gis.app.ui.screens.ProfileScreen
 import com.gis.app.ui.screens.WorksScreen
-import com.gis.app.ui.theme.GisTheme
 import kotlinx.coroutines.launch
-
-/** 底部导航的三个页签 */
-enum class AppTab(val label: String, val icon: ImageVector) {
-    Create("创作", Icons.Filled.Edit),
-    Works("作品", Icons.Filled.Image),
-    Profile("我的", Icons.Filled.Person),
-}
 
 @Composable
 fun App() {
-    GisTheme {
+    AppShell {
         // 上次启动如果崩溃了，先把堆栈显示出来（供远程排障）
         var crashLog by remember { mutableStateOf(readCrashLog()) }
         if (crashLog != null) {
@@ -80,12 +64,11 @@ private fun MainContent() {
     val scope = rememberCoroutineScope()
 
     // 退出登录：先清空服务端会话 Cookie，再回到登录页
-    fun doLogout(onDone: () -> Unit) {
+    fun doLogout() {
         scope.launch {
             runCatching { GisApi.logout() }
             username = ""
             loggedIn = false
-            onDone()
         }
     }
 
@@ -109,10 +92,19 @@ private fun MainContent() {
             username = name
             loggedIn = true
         })
-        true -> MainScaffold(
-            username = username,
-            onLogout = { doLogout { } },
-        )
+        true -> {
+            var tab by remember { mutableStateOf(AppTab.Create) }
+            com.gis.app.ui.screens.PlatformHomeScaffold(
+                tab = tab,
+                onTabChange = { tab = it },
+            ) {
+                when (tab) {
+                    AppTab.Create -> CreateScreen(onCreated = { tab = AppTab.Works })
+                    AppTab.Works -> WorksScreen()
+                    AppTab.Profile -> ProfileScreen(username = username, onLogout = { doLogout() })
+                }
+            }
+        }
     }
 }
 
@@ -149,37 +141,6 @@ private fun CrashLogScreen(log: String, onClear: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         Button(onClick = onClear, modifier = Modifier.fillMaxWidth()) {
             Text("清除日志并继续启动")
-        }
-    }
-}
-
-@Composable
-private fun MainScaffold(
-    username: String,
-    onLogout: () -> Unit,
-) {
-    var tab by remember { mutableStateOf(AppTab.Create) }
-
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                AppTab.entries.forEach { item ->
-                    NavigationBarItem(
-                        selected = tab == item,
-                        onClick = { tab = item },
-                        icon = { Icon(item.icon, contentDescription = item.label) },
-                        label = { Text(item.label) },
-                    )
-                }
-            }
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            when (tab) {
-                AppTab.Create -> CreateScreen(onCreated = { tab = AppTab.Works })
-                AppTab.Works -> WorksScreen()
-                AppTab.Profile -> ProfileScreen(username = username, onLogout = onLogout)
-            }
         }
     }
 }
