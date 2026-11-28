@@ -47,13 +47,23 @@ jobs:
           gradle-version: "9.9.3"
           cache-read-only: false
 
-      - name: 构建 Debug APK
+      - name: 还原签名密钥
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$GITHUB_WORKSPACE/gis-release.keystore"
+
+      - name: 构建 Release APK（正式签名，版本号随构建递增）
         working-directory: mobile-app
-        run: gradle :composeApp:assembleDebug --no-daemon
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/gis-release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle :composeApp:assembleRelease --no-daemon
 
       - name: 上传 APK 产物
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
-          path: mobile-app/composeApp/build/outputs/apk/debug/*.apk
+          name: app-release-apk
+          path: mobile-app/composeApp/build/outputs/apk/release/app-release.apk
           if-no-files-found: error

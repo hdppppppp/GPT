@@ -62,8 +62,35 @@ android {
         applicationId = "com.gis.app"
         minSdk = libs.versions.androidMinSdk.get().toInt()
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0.0"
+        // 版本号随 CI 每次构建自动递增（GITHUB_RUN_NUMBER），本地构建回退为 1.0.0 / 1
+        val runNumber = System.getenv("GITHUB_RUN_NUMBER") ?: ""
+        versionCode = (runNumber.toIntOrNull() ?: 1).coerceAtLeast(1)
+        versionName = "1.0." + (runNumber.toIntOrNull()?.toString() ?: "0")
+    }
+
+    signingConfigs {
+        create("release") {
+            // 密钥由 GitHub Secrets 注入（CI）；本地无环境变量时 release 不签名
+            val ksFile = System.getenv("KEYSTORE_FILE")
+            val ksPass = System.getenv("KEYSTORE_PASSWORD")
+            val ksAlias = System.getenv("KEY_ALIAS")
+            val keyPass = System.getenv("KEY_PASSWORD")
+            if (ksFile != null && ksPass != null && ksAlias != null && keyPass != null) {
+                storeFile = file(ksFile)
+                storePassword = ksPass
+                keyAlias = ksAlias
+                keyPassword = keyPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            if (System.getenv("KEYSTORE_FILE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
     }
 
     packaging {
