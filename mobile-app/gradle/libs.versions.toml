@@ -9,6 +9,7 @@ ktor = "3.1.2"
 coil = "3.6.3"
 coui = "0.0.1-alpha20"
 androidCompileSdk = "37"
+androidCompileSdkMinor = "1"
 androidMinSdk = "31"
 androidTargetSdk = "35"
 

@@ -55,6 +55,8 @@ kotlin {
 android {
     namespace = "com.gis.app"
     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+    // SDK 次版本（COUI alpha20 要求 compile against 37.1）
+    compileSdkMinor = libs.versions.androidCompileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "com.gis.app"
