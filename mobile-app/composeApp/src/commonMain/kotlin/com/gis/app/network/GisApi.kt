@@ -24,12 +24,15 @@ private val json = Json {
     isLenient = true
 }
 
-val apiClient = HttpClient {
-    install(ContentNegotiation) {
-        json(json)
-    }
-    install(HttpCookies) {
-        storage = sessionCookies
+// 惰性初始化：避免顶层属性在类加载阶段抛错导致 ExceptionInInitializerError 闪退
+val apiClient: HttpClient by lazy {
+    HttpClient {
+        install(ContentNegotiation) {
+            json(json)
+        }
+        install(HttpCookies) {
+            storage = sessionCookies
+        }
     }
 }
 

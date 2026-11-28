@@ -1,14 +1,24 @@
 package com.gis.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -22,8 +32,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.gis.app.network.ApiException
 import com.gis.app.network.GisApi
+import com.gis.app.platform.clearCrashLog
+import com.gis.app.platform.readCrashLog
 import com.gis.app.ui.screens.CreateScreen
 import com.gis.app.ui.screens.LoginScreen
 import com.gis.app.ui.screens.ProfileScreen
@@ -40,6 +54,19 @@ enum class AppTab(val label: String, val icon: ImageVector) {
 @Composable
 fun App() {
     GisTheme {
+        // 上次启动如果崩溃了，先把堆栈显示出来（供远程排障）
+        var crashLog by remember { mutableStateOf(readCrashLog()) }
+        if (crashLog != null) {
+            CrashLogScreen(
+                log = crashLog!!,
+                onClear = {
+                    clearCrashLog()
+                    crashLog = null
+                },
+            )
+            return
+        }
+
         // null = 启动探测中：调一次任务接口判断本地会话 Cookie 是否仍有效
         var loggedIn by remember { mutableStateOf<Boolean?>(null) }
         var username by remember { mutableStateOf("") }
@@ -71,6 +98,43 @@ fun App() {
                     loggedIn = false
                 },
             )
+        }
+    }
+}
+
+/** 崩溃日志回显页 */
+@Composable
+private fun CrashLogScreen(log: String, onClear: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+    ) {
+        Text(
+            "App 上次启动时崩溃了",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.error,
+        )
+        Text(
+            "请把下面的报错完整截图/复制发给开发者：",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = 8.dp),
+        )
+        Text(
+            log,
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                .padding(10.dp),
+        )
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = onClear, modifier = Modifier.fillMaxWidth()) {
+            Text("清除日志并继续启动")
         }
     }
 }
