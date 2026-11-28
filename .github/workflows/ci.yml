@@ -65,5 +65,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
-          path: mobile-app/composeApp/build/outputs/apk/release/app-release.apk
+          path: mobile-app/composeApp/build/outputs/apk/release/*.apk
           if-no-files-found: error
