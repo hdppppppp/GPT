@@ -34,8 +34,8 @@ mobile-app/
    - 若提示 wrapper 相关问题，选择让 AS 修复或使用本地已安装的 Gradle（≥ 8.11）
 2. 确认服务器地址：`composeApp/src/commonMain/kotlin/com/gis/app/network/GisApi.kt`
    ```kotlin
-   var baseUrl: String = "http://10.0.2.2:3000"   // 模拟器访问宿主机
-   // 真机请改为电脑的局域网 IP，例如 http://192.168.31.10:3000
+   var baseUrl: String = "http://192.168.31.10:3000"   // 当前指向局域网后端主机
+   // Android 模拟器访问宿主机用 http://10.0.2.2:3000；IP 变了改这里即可
    ```
 3. 先启动后端：在 `mobile-app/` 外的项目根目录运行 `npm run start`（或 `npm run dev`）
 4. 选择 `composeApp` 的 Android 运行配置 → Run

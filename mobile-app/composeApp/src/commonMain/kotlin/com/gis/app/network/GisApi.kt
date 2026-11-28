@@ -11,8 +11,8 @@ import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.json.*
 import kotlinx.serialization.Serializable
 
-/** 服务器地址：Android 模拟器用 10.0.2.2 访问宿主机；真机请改成电脑的局域网 IP（如 http://192.168.31.10:3000） */
-var baseUrl: String = "http://10.0.2.2:3000"
+/** 服务器地址：当前指向局域网内的后端主机（Android 模拟器访问宿主机用 http://10.0.2.2:3000） */
+var baseUrl: String = "http://192.168.31.10:3000"
 
 class ApiException(message: String, val statusCode: Int) : Exception(message)
 
