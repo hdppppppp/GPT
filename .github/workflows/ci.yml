@@ -48,6 +48,7 @@ jobs:
           cache-read-only: false
 
       - name: 构建 Debug APK
+        working-directory: mobile-app
         run: gradle :composeApp:assembleDebug --no-daemon
 
       - name: 上传 APK 产物
