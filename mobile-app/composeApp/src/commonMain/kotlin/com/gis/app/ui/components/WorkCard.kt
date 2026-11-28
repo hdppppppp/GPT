@@ -32,8 +32,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.gis.app.network.TaskDto
-import com.gis.app.ui.screens.generationGradient
-import com.gis.app.ui.screens.generationGradient
+
+// 生成中卡片的渐变占位背景
+internal fun generationGradient(): Brush = Brush.linearGradient(
+    colors = listOf(Color(0xFF2A1F4D), Color(0xFF471A3A)),
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -144,6 +147,8 @@ fun WorkCard(task: TaskDto) {
                 )
             }
         }
+    }
+
     // 详情浮层：常驻组合，由 visible 控制显隐（保留退场动画）；平台各自实现
     WorkDetailDialog(task = task, visible = showDetail, onDismiss = { showDetail = false })
 }

@@ -11,11 +11,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import com.gis.app.network.TaskDto
-import com.gis.app.platform.sdkInt
-import com.itos.coui.backdrop.rememberCouiWindowBackdrop
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.theme.CouiTheme
 
 /** 作品详情弹窗：COUI Dialog（API 33+ 模糊材质，需根部窗口源），低版本回退纯色表面 */

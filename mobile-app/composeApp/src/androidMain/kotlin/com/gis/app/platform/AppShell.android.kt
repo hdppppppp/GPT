@@ -6,7 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.gis.app.ui.theme.GisDarkColors
-import com.itos.coui.backdrop.ProvideCouiMenuBackdrop
+import com.itos.coui.menu.ProvideCouiMenuBackdrop
 import com.itos.coui.theme.CouiTheme
 
 @Composable

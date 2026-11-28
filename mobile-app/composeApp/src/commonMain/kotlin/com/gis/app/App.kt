@@ -37,6 +37,13 @@ import com.gis.app.ui.screens.ProfileScreen
 import com.gis.app.ui.screens.WorksScreen
 import kotlinx.coroutines.launch
 
+/** 底部导航的三个页签 */
+enum class AppTab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Create("创作", androidx.compose.material.icons.Icons.Filled.Edit),
+    Works("作品", androidx.compose.material.icons.Icons.Filled.Image),
+    Profile("我的", androidx.compose.material.icons.Icons.Filled.Person),
+}
+
 @Composable
 fun App() {
     AppShell {
