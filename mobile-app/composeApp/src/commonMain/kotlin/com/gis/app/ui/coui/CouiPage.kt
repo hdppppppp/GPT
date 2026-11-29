@@ -191,7 +191,8 @@ fun CouiPageTopBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = COUITheme.colorScheme
-    val barColor = colors.backgroundWithCard
+    // 顶栏与页面同底色，避免大标题下方出现灰色色块割裂
+    val barColor = colors.background
     val navigationIcon: @Composable () -> Unit = {
         if (onBack != null) {
             IconButton(onClick = onBack) {

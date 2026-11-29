@@ -57,10 +57,17 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun App() {
-    // 深色/亮色模式持久化（默认深色）
-    var isDark by remember { mutableStateOf(PreferenceStore.get("color_mode") != "light") }
-    val controller = remember(isDark) {
-        ThemeController(if (isDark) ColorSchemeMode.Dark else ColorSchemeMode.Light)
+    // 外观：跟随系统（默认）/ 亮色 / 暗色，持久化；Monet 用紫色种子生成 ColorOS 观感
+    var themeMode by remember { mutableStateOf(PreferenceStore.get("theme_mode") ?: "system") }
+    val controller = remember(themeMode) {
+        ThemeController(
+            when (themeMode) {
+                "light" -> ColorSchemeMode.MonetLight
+                "dark" -> ColorSchemeMode.MonetDark
+                else -> ColorSchemeMode.MonetSystem
+            },
+            keyColor = Color(0xFFA78BFA),
+        )
     }
     COUITheme(controller = controller) {
         // 上次启动如果崩溃了，先把堆栈显示出来（供远程排障）
@@ -74,16 +81,16 @@ fun App() {
                 },
             )
         } else {
-            MainContent(isDark = isDark, onToggleDark = { dark ->
-                isDark = dark
-                PreferenceStore.put("color_mode", if (dark) "dark" else "light")
+            MainContent(themeMode = themeMode, onThemeModeChange = { mode ->
+                themeMode = mode
+                PreferenceStore.put("theme_mode", mode)
             })
         }
     }
 }
 
 @Composable
-private fun MainContent(isDark: Boolean, onToggleDark: (Boolean) -> Unit) {
+private fun MainContent(themeMode: String, onThemeModeChange: (String) -> Unit) {
     // null = 启动探测中：调一次任务接口判断本地会话 Cookie 是否仍有效
     var loggedIn by remember { mutableStateOf<Boolean?>(null) }
     var username by remember { mutableStateOf("") }
@@ -129,8 +136,8 @@ private fun MainContent(isDark: Boolean, onToggleDark: (Boolean) -> Unit) {
                         AppTab.Works -> WorksScreen(onGoCreate = { tab = AppTab.Create })
                         AppTab.Profile -> ProfileScreen(
                             username = username,
-                            isDark = isDark,
-                            onToggleDark = onToggleDark,
+                            themeMode = themeMode,
+                            onThemeModeChange = onThemeModeChange,
                             onLogout = { doLogout() },
                         )
                     }

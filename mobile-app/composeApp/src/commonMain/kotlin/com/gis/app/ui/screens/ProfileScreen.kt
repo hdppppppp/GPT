@@ -10,31 +10,39 @@ import androidx.compose.ui.unit.dp
 import com.gis.app.resources.Res
 import com.gis.app.resources.profile_about
 import com.gis.app.resources.profile_about_footer
-import com.gis.app.resources.profile_appearance
 import com.gis.app.resources.profile_category_account
-import com.gis.app.resources.profile_dark_mode
+import com.gis.app.resources.profile_theme_mode
 import com.gis.app.resources.profile_logout
 import com.gis.app.resources.profile_logout_footer
 import com.gis.app.resources.profile_title
 import com.gis.app.resources.profile_version
+import com.gis.app.resources.theme_dark
+import com.gis.app.resources.theme_follow_system
+import com.gis.app.resources.theme_light
 import com.gis.app.ui.coui.CouiPage
 import com.gis.app.ui.coui.couiTextStyle
 import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.CardListGroup
+import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
 import io.github.suqi8.coui.kmp.preference.PreferenceCategory
-import io.github.suqi8.coui.kmp.preference.SwitchPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import org.jetbrains.compose.resources.stringResource
 
 /** 「我的」页：COUI 设置页风格（分组卡片 + 偏好行）+ 外观设置 */
 @Composable
 fun ProfileScreen(
     username: String,
-    isDark: Boolean,
-    onToggleDark: (Boolean) -> Unit,
+    themeMode: String,
+    onThemeModeChange: (String) -> Unit,
     onLogout: () -> Unit,
 ) {
+    val modeKeys = listOf("system", "light", "dark")
+    val themeOptions = listOf(
+        stringResource(Res.string.theme_follow_system),
+        stringResource(Res.string.theme_light),
+        stringResource(Res.string.theme_dark),
+    )
+
     CouiPage(title = stringResource(Res.string.profile_title)) {
         item(key = "appearance-title") {
             PreferenceCategory(stringResource(Res.string.profile_appearance))
@@ -43,14 +51,15 @@ fun ProfileScreen(
             Card(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 4.dp),
+                    .padding(bottom = 16.dp),
             ) {
                 CardListGroup {
                     item {
-                        SwitchPreference(
-                            checked = isDark,
-                            onCheckedChange = { onToggleDark(it) },
-                            title = stringResource(Res.string.profile_dark_mode),
+                        OverlayDropdownPreference(
+                            title = stringResource(Res.string.profile_theme_mode),
+                            items = themeOptions,
+                            selectedIndex = modeKeys.indexOf(themeMode).coerceAtLeast(0),
+                            onSelectedIndexChange = { onThemeModeChange(modeKeys[it]) },
                         )
                     }
                 }
@@ -77,7 +86,7 @@ fun ProfileScreen(
             }
             BasicText(
                 stringResource(Res.string.profile_logout_footer),
-                style = COUITheme.textStyles.bodyS.copy(color = COUITheme.colorScheme.labelTertiary),
+                style = couiTextStyle(COUITheme.textStyles.bodyS, COUITheme.colorScheme.labelTertiary),
                 modifier = Modifier
                     .padding(horizontal = 32.dp)
                     .padding(top = 4.dp),

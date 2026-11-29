@@ -28,6 +28,8 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             // Android 平台 HTTP 引擎（Ktor 3 必须显式指定引擎，否则启动即崩）
             implementation(libs.ktor.client.okhttp)
+            // 热更新：整包更新 / 远程配置 / DEX 补丁下发（JitPack）
+            implementation(libs.hotupdate)
         }
         iosMain.dependencies {
             // iOS 平台 HTTP 引擎

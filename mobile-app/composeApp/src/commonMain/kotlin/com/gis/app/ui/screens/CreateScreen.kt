@@ -49,7 +49,7 @@ fun CreateScreen(onCreated: () -> Unit) {
     var model by remember { mutableStateOf(MODELS.first()) }
     var ratio by remember { mutableStateOf(RATIOS.first()) }
     var size by remember { mutableStateOf(SIZES.first()) }
-    var quality by remember { mutableStateOf(QUALITIES.last()) }
+    var quality by remember { mutableStateOf(QUALITIES.first()) }
     var submitting by remember { mutableStateOf(false) }
     val snackbarHostState = remember { io.github.suqi8.coui.kmp.basic.SnackbarHostState() }
     val scope = rememberCoroutineScope()
