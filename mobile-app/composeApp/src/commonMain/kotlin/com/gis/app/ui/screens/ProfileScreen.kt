@@ -49,8 +49,7 @@ fun ProfileScreen(username: String, onLogout: () -> Unit) {
             }
             BasicText(
                 stringResource(Res.string.profile_logout_footer),
-                style = COUITheme.textStyles.bodyS,
-                color = COUITheme.colorScheme.labelTertiary,
+                style = COUITheme.textStyles.bodyS.copy(color = COUITheme.colorScheme.labelTertiary),
                 modifier = Modifier
                     .padding(horizontal = 32.dp)
                     .padding(top = 4.dp),
