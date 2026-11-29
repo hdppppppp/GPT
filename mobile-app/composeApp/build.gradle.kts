@@ -57,7 +57,6 @@ kotlin {
 // Compose Multiplatform 资源：生成 Res 类，双语字符串在 composeResources/values[-zh]/
 compose {
     resources {
-        publicAccess = true
         packageOfResClass = "com.gis.app.resources"
     }
 }
