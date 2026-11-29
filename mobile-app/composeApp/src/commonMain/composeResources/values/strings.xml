@@ -49,7 +49,6 @@
     <string name="works_detail_title">Work details</string>
     <string name="works_err_prefix">Failed to load</string>
     <string name="works_close">Close</string>
-    <string name="works_err_prefix">Failed to load</string>
 
     <string name="profile_title">Me</string>
     <string name="profile_category_account">Account</string>
