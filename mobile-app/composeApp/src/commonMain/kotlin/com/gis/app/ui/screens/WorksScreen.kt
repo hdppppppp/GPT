@@ -29,18 +29,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.gis.app.network.GisApi
 import com.gis.app.network.TaskDto
-import com.gis.app.resources.Res
-import com.gis.app.resources.works_close
-import com.gis.app.resources.works_detail_title
-import com.gis.app.resources.works_empty_action
-import com.gis.app.resources.works_empty_subtitle
-import com.gis.app.resources.works_empty_title
-import com.gis.app.resources.works_err_prefix
-import com.gis.app.resources.works_status_done
-import com.gis.app.resources.works_status_failed
-import com.gis.app.resources.works_status_generating
-import com.gis.app.resources.works_title
+import com.gis.app.resources.*
 import com.gis.app.ui.coui.CouiPage
+import com.gis.app.ui.coui.couiTextStyle
 import com.gis.app.ui.coui.panelBlur
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.EmptyState
@@ -113,9 +104,9 @@ fun WorksScreen(onGoCreate: () -> Unit) {
                                 contentScale = ContentScale.FillWidth,
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .padding(bottom = 8.dp)
                                     .clip(RoundedCornerShape(12.dp)),
                             )
-                            Spacer(Modifier.height(8.dp))
                         }
                     }
                     DialogButtonBar(
@@ -146,8 +137,7 @@ fun WorksScreen(onGoCreate: () -> Unit) {
                 item(key = "error") {
                     BasicText(
                         "${stringResource(Res.string.works_err_prefix)}: $errorMsg",
-                        style = COUITheme.textStyles.bodyS,
-                        color = ErrorRed,
+                        style = couiTextStyle(COUITheme.textStyles.bodyS, ErrorRed),
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                     )
                 }
@@ -189,8 +179,7 @@ private fun WorkCard(task: TaskDto, onOpenDetail: () -> Unit) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         BasicText(
                             stringResource(Res.string.works_status_generating),
-                            style = COUITheme.textStyles.bodyM,
-                            color = COUITheme.colorScheme.labelPrimary,
+                            style = couiTextStyle(COUITheme.textStyles.bodyM, COUITheme.colorScheme.labelPrimary),
                         )
                         Spacer(Modifier.height(10.dp))
                         LinearProgressIndicator(
@@ -210,8 +199,7 @@ private fun WorkCard(task: TaskDto, onOpenDetail: () -> Unit) {
                 ) {
                     BasicText(
                         task.errorMessage ?: stringResource(Res.string.works_status_failed),
-                        style = COUITheme.textStyles.bodyM,
-                        color = ErrorRed,
+                        style = couiTextStyle(COUITheme.textStyles.bodyM, ErrorRed),
                     )
                 }
             }
@@ -220,8 +208,7 @@ private fun WorkCard(task: TaskDto, onOpenDetail: () -> Unit) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             BasicText(
                 task.prompt,
-                style = COUITheme.textStyles.bodyM,
-                color = COUITheme.colorScheme.labelPrimary,
+                style = couiTextStyle(COUITheme.textStyles.bodyM, COUITheme.colorScheme.labelPrimary),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -237,8 +224,7 @@ private fun WorkCard(task: TaskDto, onOpenDetail: () -> Unit) {
                         task.imageSize?.let { append(" · ").append(it) }
                         task.quality?.let { append(" · ").append(it) }
                     },
-                    style = COUITheme.textStyles.bodyS,
-                    color = COUITheme.colorScheme.labelTertiary,
+                    style = couiTextStyle(COUITheme.textStyles.bodyS, COUITheme.colorScheme.labelTertiary),
                     modifier = Modifier.weight(1f, fill = false),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -255,8 +241,8 @@ private fun WorkCard(task: TaskDto, onOpenDetail: () -> Unit) {
                 }
                 BasicText(
                     statusText,
-                    style = COUITheme.textStyles.bodyS.copy(fontWeight = FontWeight.SemiBold),
-                    color = statusColor,
+                    style = couiTextStyle(COUITheme.textStyles.bodyS, statusColor)
+                        .copy(fontWeight = FontWeight.SemiBold),
                 )
             }
         }

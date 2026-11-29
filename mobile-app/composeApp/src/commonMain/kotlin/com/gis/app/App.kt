@@ -36,22 +36,17 @@ import com.gis.app.resources.crash_title
 import com.gis.app.resources.tab_create
 import com.gis.app.resources.tab_profile
 import com.gis.app.resources.tab_works
-import com.gis.app.ui.coui.LocalPageBackdrop
-import com.gis.app.ui.coui.rememberMaterialBackdropProvider
-import com.gis.app.ui.coui.rememberPageBackdrop
-import com.gis.app.ui.coui.rememberPopupMaterialBlur
+import com.gis.app.ui.coui.couiTextStyle
 import com.gis.app.ui.icons.AppIcons
 import com.gis.app.ui.screens.CreateScreen
 import com.gis.app.ui.screens.LoginScreen
 import com.gis.app.ui.screens.ProfileScreen
 import com.gis.app.ui.screens.WorksScreen
-import io.github.suqi8.coui.kmp.basic.FloatingNavigationBar
 import io.github.suqi8.coui.kmp.basic.Button
 import io.github.suqi8.coui.kmp.basic.CircularProgressIndicator
+import io.github.suqi8.coui.kmp.basic.FloatingNavigationBar
+import io.github.suqi8.coui.kmp.basic.FloatingNavigationBarItem
 import io.github.suqi8.coui.kmp.basic.Scaffold
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.effect.LocalMaterialBackdrop
-import io.github.suqi8.coui.kmp.effect.LocalPopupMaterialBlur
 import io.github.suqi8.coui.kmp.theme.ColorSchemeMode
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.theme.ThemeController
@@ -123,9 +118,9 @@ private fun MainContent() {
                 onTabChange = { tab = it },
                 content = {
                     when (tab) {
-                    AppTab.Create -> CreateScreen(onCreated = { tab = AppTab.Works })
-                    AppTab.Works -> WorksScreen(onGoCreate = { tab = AppTab.Create })
-                    AppTab.Profile -> ProfileScreen(username = username, onLogout = { doLogout() })
+                        AppTab.Create -> CreateScreen(onCreated = { tab = AppTab.Works })
+                        AppTab.Works -> WorksScreen(onGoCreate = { tab = AppTab.Create })
+                        AppTab.Profile -> ProfileScreen(username = username, onLogout = { doLogout() })
                     }
                 },
             )
@@ -133,51 +128,30 @@ private fun MainContent() {
     }
 }
 
-/** 登录后的主界面：COUI Scaffold + COUI 悬浮胶囊底栏（底栏材质模糊页面内容） */
+/** 登录后的主界面：COUI Scaffold + COUI 悬浮胶囊底栏 */
 @Composable
 private fun HomeShell(
     tab: AppTab,
     onTabChange: (AppTab) -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val pageBackdrop = rememberPageBackdrop()
-    val materialBackdrop = rememberMaterialBackdropProvider(pageBackdrop)
-    val popupBlur = rememberPopupMaterialBlur(pageBackdrop)
-
     Scaffold(
         containerColor = COUITheme.colorScheme.background,
         bottomBar = {
-            // 底栏在页面录制之外，其材质可以模糊页面
-            CompositionLocalProvider(
-                LocalPageBackdrop provides pageBackdrop,
-                LocalMaterialBackdrop provides materialBackdrop,
-            ) {
-                FloatingNavigationBar {
-                    AppTab.entries.forEach { item ->
-                        FloatingNavigationBarItem(
-                            selected = tab == item,
-                            onClick = { onTabChange(item) },
-                            icon = item.icon,
-                            label = stringResource(item.labelRes),
-                        )
-                    }
+            FloatingNavigationBar {
+                AppTab.entries.forEach { item ->
+                    FloatingNavigationBarItem(
+                        selected = tab == item,
+                        onClick = { onTabChange(item) },
+                        icon = item.icon,
+                        label = stringResource(item.labelRes),
+                    )
                 }
             }
         },
     ) { padding ->
-        Box(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .then(if (pageBackdrop != null) Modifier.layerBackdrop(pageBackdrop) else Modifier),
-        ) {
-            CompositionLocalProvider(
-                LocalPageBackdrop provides pageBackdrop,
-                LocalMaterialBackdrop provides materialBackdrop,
-                LocalPopupMaterialBlur provides popupBlur,
-            ) {
-                content()
-            }
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            content()
         }
     }
 }
@@ -199,13 +173,11 @@ private fun CrashLogScreen(log: String, onClear: () -> Unit) {
     ) {
         BasicText(
             stringResource(Res.string.crash_title),
-            style = COUITheme.textStyles.bodyL.copy(fontWeight = FontWeight.Bold),
-            color = Color(0xFFF87171),
+            style = couiTextStyle(COUITheme.textStyles.bodyL.copy(fontWeight = FontWeight.Bold), Color(0xFFF87171)),
         )
         BasicText(
             stringResource(Res.string.crash_hint),
-            style = COUITheme.textStyles.bodyS,
-            color = COUITheme.colorScheme.labelTertiary,
+            style = couiTextStyle(COUITheme.textStyles.bodyS, COUITheme.colorScheme.labelTertiary),
             modifier = Modifier.padding(vertical = 8.dp),
         )
         Box(
@@ -216,17 +188,11 @@ private fun CrashLogScreen(log: String, onClear: () -> Unit) {
                 .background(COUITheme.colorScheme.cardBackground, RoundedCornerShape(8.dp))
                 .padding(10.dp),
         ) {
-            BasicText(log, style = COUITheme.textStyles.bodyS, color = COUITheme.colorScheme.labelPrimary)
+            BasicText(log, style = couiTextStyle(COUITheme.textStyles.bodyS, COUITheme.colorScheme.labelPrimary))
         }
         Spacer(Modifier.height(12.dp))
-        Button(
-            onClick = onClear,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            BasicText(
-                stringResource(Res.string.crash_clear),
-                style = COUITheme.textStyles.buttonM,
-            )
+        Button(onClick = onClear, modifier = Modifier.fillMaxWidth()) {
+            BasicText(stringResource(Res.string.crash_clear), style = couiTextStyle(COUITheme.textStyles.buttonM))
         }
     }
 }

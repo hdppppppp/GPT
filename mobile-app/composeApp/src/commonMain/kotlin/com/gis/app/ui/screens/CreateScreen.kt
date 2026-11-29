@@ -3,7 +3,6 @@ package com.gis.app.ui.screens
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -19,33 +18,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gis.app.network.ApiException
 import com.gis.app.network.CreateTaskBody
 import com.gis.app.network.GisApi
-import com.gis.app.resources.Res
-import com.gis.app.resources.create_err_prompt
-import com.gis.app.resources.create_param_category
-import com.gis.app.resources.create_param_model
-import com.gis.app.resources.create_param_note
-import com.gis.app.resources.create_param_quality
-import com.gis.app.resources.create_param_ratio
-import com.gis.app.resources.create_param_size
-import com.gis.app.resources.create_prompt_label
-import com.gis.app.resources.create_prompt_placeholder
-import com.gis.app.resources.create_ref_category
-import com.gis.app.resources.create_ref_label
-import com.gis.app.resources.create_submitted
-import com.gis.app.resources.create_submit
-import com.gis.app.resources.create_subtitle
-import com.gis.app.resources.create_title
-import com.gis.app.resources.err_network
+import com.gis.app.resources.*
 import com.gis.app.ui.coui.CouiPage
-import com.gis.app.ui.screens.MODELS
-import com.gis.app.ui.screens.QUALITIES
-import com.gis.app.ui.screens.RATIOS
-import com.gis.app.ui.screens.SIZES
+import com.gis.app.ui.coui.couiTextStyle
 import io.github.suqi8.coui.kmp.basic.Button
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.TextField
@@ -73,23 +52,24 @@ fun CreateScreen(onCreated: () -> Unit) {
     val snackbarHostState = remember { io.github.suqi8.coui.kmp.basic.SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    val titleText = stringResourceUi(Res.string.create_title)
-    val subtitleText = stringResourceUi(Res.string.create_subtitle)
-    val promptLabel = stringResourceUi(Res.string.create_prompt_label)
-    val promptPlaceholder = stringResourceUi(Res.string.create_prompt_placeholder)
-    val paramCategory = stringResourceUi(Res.string.create_param_category)
-    val modelLabel = stringResourceUi(Res.string.create_param_model)
-    val ratioLabel = stringResourceUi(Res.string.create_param_ratio)
-    val sizeLabel = stringResourceUi(Res.string.create_param_size)
-    val qualityLabel = stringResourceUi(Res.string.create_param_quality)
-    val noteText = stringResourceUi(Res.string.create_param_note)
-    val refCategory = stringResourceUi(Res.string.create_ref_category)
-    val refLabel = stringResourceUi(Res.string.create_ref_label)
-    val submitText = stringResourceUi(Res.string.create_submit)
-    val submittedText = stringResourceUi(Res.string.create_submitted)
-    val errPrompt = stringResourceUi(Res.string.create_err_prompt)
-    val errNetwork = stringResourceUi(Res.string.err_network)
-    val submittingText = stringResourceUi(Res.string.create_submitting)
+    val titleText = stringResource(Res.string.create_title)
+    val subtitleText = stringResource(Res.string.create_subtitle)
+    val promptLabel = stringResource(Res.string.create_prompt_label)
+    val promptPlaceholder = stringResource(Res.string.create_prompt_placeholder)
+    val paramCategory = stringResource(Res.string.create_param_category)
+    val modelLabel = stringResource(Res.string.create_param_model)
+    val ratioLabel = stringResource(Res.string.create_param_ratio)
+    val sizeLabel = stringResource(Res.string.create_param_size)
+    val qualityLabel = stringResource(Res.string.create_param_quality)
+    val noteText = stringResource(Res.string.create_param_note)
+    val refCategory = stringResource(Res.string.create_ref_category)
+    val refLabel = stringResource(Res.string.create_ref_label)
+    val refPlaceholder = "https://example.com/image-1.png"
+    val submitText = stringResource(Res.string.create_submit)
+    val submittedText = stringResource(Res.string.create_submitted)
+    val errPrompt = stringResource(Res.string.create_err_prompt)
+    val errNetwork = stringResource(Res.string.err_network)
+    val submittingText = stringResource(Res.string.create_submitting)
 
     fun submit() {
         if (submitting) return
@@ -135,8 +115,7 @@ fun CreateScreen(onCreated: () -> Unit) {
         item(key = "subtitle") {
             BasicText(
                 subtitleText,
-                style = COUITheme.textStyles.bodyM,
-                color = COUITheme.colorScheme.labelSecondary,
+                style = couiTextStyle(COUITheme.textStyles.bodyM, COUITheme.colorScheme.labelSecondary),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
@@ -145,8 +124,7 @@ fun CreateScreen(onCreated: () -> Unit) {
                 Column(Modifier.padding(16.dp)) {
                     BasicText(
                         promptLabel,
-                        style = COUITheme.textStyles.bodyM,
-                        color = COUITheme.colorScheme.labelPrimary,
+                        style = couiTextStyle(COUITheme.textStyles.bodyM, COUITheme.colorScheme.labelPrimary),
                     )
                     Spacer(Modifier.height(8.dp))
                     TextField(
@@ -169,8 +147,7 @@ fun CreateScreen(onCreated: () -> Unit) {
             }
             BasicText(
                 noteText,
-                style = COUITheme.textStyles.bodyS,
-                color = COUITheme.colorScheme.labelTertiary,
+                style = couiTextStyle(COUITheme.textStyles.bodyS, COUITheme.colorScheme.labelTertiary),
                 modifier = Modifier.padding(horizontal = 32.dp),
             )
         }
@@ -180,13 +157,12 @@ fun CreateScreen(onCreated: () -> Unit) {
                 Column(Modifier.padding(16.dp)) {
                     BasicText(
                         refLabel,
-                        style = COUITheme.textStyles.bodyM,
-                        color = COUITheme.colorScheme.labelPrimary,
+                        style = couiTextStyle(COUITheme.textStyles.bodyM, COUITheme.colorScheme.labelPrimary),
                     )
                     Spacer(Modifier.height(8.dp))
                     TextField(
                         state = refUrl,
-                        label = "https://example.com/image-1.png",
+                        label = refPlaceholder,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -201,14 +177,10 @@ fun CreateScreen(onCreated: () -> Unit) {
                 ) {
                     BasicText(
                         if (submitting) submittingText else submitText,
-                        style = COUITheme.textStyles.buttonM,
+                        style = couiTextStyle(COUITheme.textStyles.buttonM),
                     )
                 }
             }
         }
     }
 }
-
-// stringResource 是 @Composable，页面顶部统一取值后供回调使用
-@Composable
-private fun stringResourceUi(id: StringResource): String = org.jetbrains.compose.resources.stringResource(id)
