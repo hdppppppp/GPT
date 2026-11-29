@@ -28,8 +28,6 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             // Android 平台 HTTP 引擎（Ktor 3 必须显式指定引擎，否则启动即崩）
             implementation(libs.ktor.client.okhttp)
-            // 腾讯/社区 COUI 组件库（ColorOS 17 风格，仅 Android，要求 Android 12+）
-            implementation(libs.coui)
         }
         iosMain.dependencies {
             // iOS 平台 HTTP 引擎
@@ -38,8 +36,7 @@ kotlin {
         commonMain.dependencies {
             implementation(compose.runtime)
             implementation(compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.materialIconsExtended)
+            implementation(compose.components.resources)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.ktor.client.core)
@@ -48,7 +45,20 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor3)
+            // COUI 2.x（ColorOS 17 风格，Compose Multiplatform：Android/iOS/桌面/Web 全支持）
+            implementation(libs.coui.ui)
+            implementation(libs.coui.preference)
+            implementation(libs.coui.icons)
+            implementation(libs.coui.blur)
         }
+    }
+}
+
+// Compose Multiplatform 资源：生成 Res 类，双语字符串在 composeResources/values[-zh]/
+compose {
+    resources {
+        publicAccess = true
+        packageOfResClass = "com.gis.app.resources"
     }
 }
 

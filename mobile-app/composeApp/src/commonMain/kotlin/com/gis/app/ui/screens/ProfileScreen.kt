@@ -1,82 +1,84 @@
 package com.gis.app.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.gis.app.resources.Res
+import com.gis.app.resources.profile_about
+import com.gis.app.resources.profile_about_footer
+import com.gis.app.resources.profile_category_account
+import com.gis.app.resources.profile_logout
+import com.gis.app.resources.profile_logout_footer
+import com.gis.app.resources.profile_title
+import com.gis.app.resources.profile_version
+import com.gis.app.ui.coui.CouiPage
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.CardListGroup
+import io.github.suqi8.coui.kmp.preference.PreferenceCategory
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
-/**
- * 「我的」页：Android 端使用 COUI 组件库（ColorOS 风格分组列表，见 androidMain），
- * 其他平台回退到本文件的 Material3 实现。
- */
+/** 「我的」页：COUI 设置页风格（分组卡片 + 偏好行） */
 @Composable
-expect fun ProfileScreen(username: String, onLogout: () -> Unit)
-
-/** Material3 回退实现（iOS 等平台使用） */
-@Composable
-fun ProfileScreenFallback(username: String, onLogout: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            "我的",
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-        )
-
-        Spacer(Modifier.height(24.dp))
-        Box(
-            modifier = Modifier
-                .size(84.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Person,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(44.dp),
+fun ProfileScreen(username: String, onLogout: () -> Unit) {
+    CouiPage(title = stringResource(Res.string.profile_title)) {
+        item(key = "account-title") {
+            PreferenceCategory(stringResource(Res.string.profile_category_account))
+        }
+        item(key = "account-card") {
+            Card(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 4.dp),
+            ) {
+                CardListGroup {
+                    item { BasicComponent(title = username) }
+                    item {
+                        BasicComponent(
+                            title = stringResource(Res.string.profile_logout),
+                            onClick = onLogout,
+                        )
+                    }
+                }
+            }
+            BasicText(
+                stringResource(Res.string.profile_logout_footer),
+                style = COUITheme.textStyles.bodyS,
+                color = COUITheme.colorScheme.labelTertiary,
+                modifier = Modifier
+                    .padding(horizontal = 32.dp)
+                    .padding(top = 4.dp),
             )
         }
-        Spacer(Modifier.height(12.dp))
-        Text(username, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-
-        Spacer(Modifier.height(28.dp))
-        Button(
-            onClick = {
-                // 退出：清空本地会话 Cookie 并回到登录页
-                onLogout()
-            },
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            ),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("退出登录")
+        item(key = "about-title") {
+            PreferenceCategory(stringResource(Res.string.profile_about))
+        }
+        item(key = "about-card") {
+            Card(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp),
+            ) {
+                CardListGroup {
+                    item {
+                        BasicComponent(
+                            title = stringResource(Res.string.profile_version),
+                            summary = stringResource(Res.string.profile_about_footer),
+                            endActions = {
+                                BasicText(
+                                    "1.0",
+                                    style = COUITheme.textStyles.bodyM,
+                                    color = COUITheme.colorScheme.labelTertiary,
+                                )
+                            },
+                        )
+                    }
+                }
+            }
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.gis.app.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -10,20 +12,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,26 +27,46 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gis.app.network.ApiException
 import com.gis.app.network.GisApi
+import com.gis.app.resources.Res
+import com.gis.app.resources.err_network
+import com.gis.app.resources.login_confirm_password
+import com.gis.app.resources.login_err_confirm
+import com.gis.app.resources.login_err_password
+import com.gis.app.resources.login_err_username
+import com.gis.app.resources.login_password
+import com.gis.app.resources.login_subtitle_login
+import com.gis.app.resources.login_subtitle_register
+import com.gis.app.resources.login_subtitle_setup
+import com.gis.app.resources.login_switch_login
+import com.gis.app.resources.login_switch_register
+import com.gis.app.resources.login_submit
+import com.gis.app.resources.login_submit_register
+import com.gis.app.resources.login_username
+import com.gis.app.resources.app_title
+import com.gis.app.ui.icons.AppIcons
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.theme.COUITheme
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 
-/**
- * 登录 / 注册页（C 端）。
- * 系统未初始化管理员时（needsSetup = true），提示运营者先在网页端完成初始化。
- */
+/** 登录 / 注册页（COUI 组件） */
 @Composable
-fun LoginScreen(
-    onLoggedIn: (String) -> Unit,
-) {
+fun LoginScreen(onLoggedIn: (String) -> Unit) {
     var mode by remember { mutableStateOf("login") } // login | register
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var confirm by remember { mutableStateOf("") }
+    val username = rememberTextFieldState()
+    val password = rememberTextFieldState()
+    val confirm = rememberTextFieldState()
     var needsSetup by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -65,16 +78,18 @@ fun LoginScreen(
 
     fun submit() {
         if (busy) return
-        if (username.trim().length < 2) {
-            error = "请输入用户名（2-32 位）"
+        val name = username.text.toString().trim()
+        val pass = password.text.toString()
+        if (name.length < 2) {
+            error = getString(Res.string.login_err_username)
             return
         }
-        if (password.length < 6) {
-            error = "密码至少 6 位"
+        if (pass.length < 6) {
+            error = getString(Res.string.login_err_password)
             return
         }
-        if (mode == "register" && password != confirm) {
-            error = "两次输入的密码不一致"
+        if (mode == "register" && confirm.text.toString() != pass) {
+            error = getString(Res.string.login_err_confirm)
             return
         }
         error = null
@@ -82,134 +97,129 @@ fun LoginScreen(
             busy = true
             try {
                 if (mode == "register") {
-                    GisApi.register(username.trim(), password)
+                    GisApi.register(name, pass)
                 } else {
-                    GisApi.login(username.trim(), password)
+                    GisApi.login(name, pass)
                 }
-                onLoggedIn(username.trim())
+                onLoggedIn(name)
             } catch (e: ApiException) {
                 error = e.message
             } catch (e: Exception) {
-                error = "网络请求失败，请检查网络与服务器地址"
+                error = getString(Res.string.err_network)
             } finally {
                 busy = false
             }
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .imePadding()
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Image,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(56.dp),
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            "GPT Image Studio",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Text(
-            if (needsSetup) "平台尚未开放，请稍后再来"
-            else if (mode == "register") "创建你的账号，开始 AI 创作"
-            else "登录后开始你的 AI 创作",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 6.dp, bottom = 24.dp),
-        )
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    Scaffold(containerColor = COUITheme.colorScheme.background) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
-            Column(Modifier.padding(20.dp)) {
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
-                    label = { Text("用户名") },
-                    singleLine = true,
-                    enabled = !needsSetup,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = { Text("密码") },
-                    singleLine = true,
-                    enabled = !needsSetup,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (mode == "register") {
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(
-                        value = confirm,
-                        onValueChange = { confirm = it },
-                        label = { Text("确认密码") },
-                        singleLine = true,
+            Icon(
+                imageVector = AppIcons.Works,
+                contentDescription = null,
+                tint = COUITheme.colorScheme.primary,
+                modifier = Modifier.size(56.dp),
+            )
+            Spacer(Modifier.height(12.dp))
+            BasicText(
+                stringResource(Res.string.app_title),
+                style = COUITheme.textStyles.bodyL.copy(fontSize = 26.sp, fontWeight = FontWeight.Bold),
+                color = COUITheme.colorScheme.primary,
+            )
+            BasicText(
+                stringResource(
+                    when {
+                        needsSetup -> Res.string.login_subtitle_setup
+                        mode == "register" -> Res.string.login_subtitle_register
+                        else -> Res.string.login_subtitle_login
+                    }
+                ),
+                style = COUITheme.textStyles.bodyM,
+                color = COUITheme.colorScheme.labelSecondary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 6.dp, bottom = 24.dp),
+            )
+
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp)) {
+                    TextField(
+                        state = username,
+                        label = stringResource(Res.string.login_username),
                         enabled = !needsSetup,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Password,
-                            imeAction = androidx.compose.ui.text.input.ImeAction.Done,
-                        ),
-                        keyboardActions = KeyboardActions(onDone = { submit() }),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                }
-
-                error?.let {
-                    Spacer(Modifier.height(10.dp))
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
-
-                Spacer(Modifier.height(20.dp))
-                Button(
-                    onClick = { submit() },
-                    enabled = !busy && !needsSetup,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                ) {
-                    if (busy) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                    Spacer(Modifier.height(12.dp))
+                    TextField(
+                        state = password,
+                        label = stringResource(Res.string.login_password),
+                        enabled = !needsSetup,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (mode == "register") {
+                        Spacer(Modifier.height(12.dp))
+                        TextField(
+                            state = confirm,
+                            label = stringResource(Res.string.login_confirm_password),
+                            enabled = !needsSetup,
+                            modifier = Modifier.fillMaxWidth(),
                         )
-                    } else {
-                        Text(if (mode == "register") "注册并进入" else "登 录")
                     }
-                }
 
-                if (!needsSetup) {
-                    TextButton(
-                        onClick = {
-                            error = null
-                            mode = if (mode == "login") "register" else "login"
-                        },
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                    ) {
-                        Text(
-                            if (mode == "login") "没有账号？立即注册" else "已有账号？去登录",
-                            color = MaterialTheme.colorScheme.primary,
+                    error?.let {
+                        Spacer(Modifier.height(10.dp))
+                        BasicText(
+                            it,
+                            style = COUITheme.textStyles.bodyS,
+                            color = Color(0xFFF87171), // COUI 无 error 文字槽位，固定错误红
                         )
+                    }
+
+                    Spacer(Modifier.height(20.dp))
+                    Button(
+                        onClick = { submit() },
+                        enabled = !busy && !needsSetup,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                    ) {
+                        if (busy) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                            )
+                        } else {
+                            BasicText(
+                                stringResource(if (mode == "register") Res.string.login_submit_register else Res.string.login_submit),
+                                style = COUITheme.textStyles.buttonM,
+                            )
+                        }
+                    }
+
+                    if (!needsSetup) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 10.dp)
+                                .clickable {
+                                    error = null
+                                    mode = if (mode == "login") "register" else "login"
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            BasicText(
+                                stringResource(if (mode == "login") Res.string.login_switch_register else Res.string.login_switch_login),
+                                style = COUITheme.textStyles.bodyM,
+                                color = COUITheme.colorScheme.primary,
+                                modifier = Modifier.padding(6.dp),
+                            )
+                        }
                     }
                 }
             }

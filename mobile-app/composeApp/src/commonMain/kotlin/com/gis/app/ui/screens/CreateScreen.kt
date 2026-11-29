@@ -1,6 +1,5 @@
 package com.gis.app.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,18 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,36 +24,81 @@ import androidx.compose.ui.unit.dp
 import com.gis.app.network.ApiException
 import com.gis.app.network.CreateTaskBody
 import com.gis.app.network.GisApi
+import com.gis.app.resources.Res
+import com.gis.app.resources.create_err_prompt
+import com.gis.app.resources.create_param_category
+import com.gis.app.resources.create_param_model
+import com.gis.app.resources.create_param_note
+import com.gis.app.resources.create_param_quality
+import com.gis.app.resources.create_param_ratio
+import com.gis.app.resources.create_param_size
+import com.gis.app.resources.create_prompt_label
+import com.gis.app.resources.create_prompt_placeholder
+import com.gis.app.resources.create_ref_category
+import com.gis.app.resources.create_ref_label
+import com.gis.app.resources.create_submitted
+import com.gis.app.resources.create_submit
+import com.gis.app.resources.create_subtitle
+import com.gis.app.resources.create_title
+import com.gis.app.resources.err_network
+import com.gis.app.ui.coui.CouiPage
+import com.gis.app.ui.screens.MODELS
+import com.gis.app.ui.screens.QUALITIES
+import com.gis.app.ui.screens.RATIOS
+import com.gis.app.ui.screens.SIZES
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.preference.CardListGroup
+import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
+import io.github.suqi8.coui.kmp.preference.PreferenceCategory
+import io.github.suqi8.coui.kmp.theme.COUITheme
 import kotlinx.coroutines.launch
 
-internal val MODELS = listOf("gpt-image-2", "gpt-image-2.5-flare", "gpt-image-2.5-sunburst")
-internal val RATIOS = listOf("1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3", "2:1", "1:2")
-internal val SIZES = listOf("1K", "2K", "4K")
-internal val QUALITIES = listOf("low", "medium", "high")
+private val MODELS = listOf("gpt-image-2", "gpt-image-2.5-flare", "gpt-image-2.5-sunburst")
+private val RATIOS = listOf("1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3", "2:1", "1:2")
+private val SIZES = listOf("1K", "2K", "4K")
+private val QUALITIES = listOf("low", "medium", "high")
 
-/** 创作页：提示词 + 平台参数区（Android 用 COUI，iOS 用 Material3）+ 参考图 + 提交 */
+/** 创作页：提示词 + 参数（COUI 下拉偏好行）+ 参考图 + 提交 */
 @Composable
 fun CreateScreen(onCreated: () -> Unit) {
-    var prompt by remember { mutableStateOf("") }
+    val prompt = rememberTextFieldState()
+    val refUrl = rememberTextFieldState()
     var model by remember { mutableStateOf(MODELS.first()) }
-    var ratio by remember { mutableStateOf("1:1") }
-    var size by remember { mutableStateOf("1K") }
-    var quality by remember { mutableStateOf("high") }
-    var refUrls by remember { mutableStateOf("") }
+    var ratio by remember { mutableStateOf(RATIOS.first()) }
+    var size by remember { mutableStateOf(SIZES.first()) }
+    var quality by remember { mutableStateOf(QUALITIES.last()) }
     var submitting by remember { mutableStateOf(false) }
-    val snackbar = remember { SnackbarHostState() }
+    val snackbarHostState = remember { io.github.suqi8.coui.kmp.basic.SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    val titleText = stringResourceUi(Res.string.create_title)
+    val subtitleText = stringResourceUi(Res.string.create_subtitle)
+    val promptLabel = stringResourceUi(Res.string.create_prompt_label)
+    val promptPlaceholder = stringResourceUi(Res.string.create_prompt_placeholder)
+    val paramCategory = stringResourceUi(Res.string.create_param_category)
+    val modelLabel = stringResourceUi(Res.string.create_param_model)
+    val ratioLabel = stringResourceUi(Res.string.create_param_ratio)
+    val sizeLabel = stringResourceUi(Res.string.create_param_size)
+    val qualityLabel = stringResourceUi(Res.string.create_param_quality)
+    val noteText = stringResourceUi(Res.string.create_param_note)
+    val refCategory = stringResourceUi(Res.string.create_ref_category)
+    val refLabel = stringResourceUi(Res.string.create_ref_label)
+    val submitText = stringResourceUi(Res.string.create_submit)
+    val submittedText = stringResourceUi(Res.string.create_submitted)
+    val errPrompt = stringResourceUi(Res.string.create_err_prompt)
+    val errNetwork = stringResourceUi(Res.string.err_network)
+    val submittingText = stringResourceUi(Res.string.create_submitting)
 
     fun submit() {
         if (submitting) return
-        val text = prompt.trim()
+        val text = prompt.text.toString().trim()
         if (text.isEmpty()) {
-            scope.launch { snackbar.showSnackbar("请先输入图片描述") }
+            scope.launch { snackbarHostState.showSnackbar(errPrompt) }
             return
         }
-        val images = refUrls.lines()
-            .map { it.trim() }
-            .filter { it.startsWith("http://") || it.startsWith("https://") }
+        val images = refUrl.text.toString().trim().takeIf { it.startsWith("http") }?.let { listOf(it) } ?: emptyList()
 
         scope.launch {
             submitting = true
@@ -78,121 +113,102 @@ fun CreateScreen(onCreated: () -> Unit) {
                         quality = quality,
                     )
                 )
-                snackbar.showSnackbar("任务已提交，正在生成…")
-                prompt = ""
-                refUrls = ""
+                snackbarHostState.showSnackbar(submittedText)
+                prompt.edit { replace(0, prompt.text.length, "") }
+                refUrl.edit { replace(0, refUrl.text.length, "") }
                 onCreated()
             } catch (e: ApiException) {
-                snackbar.showSnackbar(e.message ?: "提交失败")
+                snackbarHostState.showSnackbar(e.message ?: submittedText)
             } catch (e: Exception) {
-                snackbar.showSnackbar("网络请求失败，请检查网络与服务器地址")
+                snackbarHostState.showSnackbar(errNetwork)
             } finally {
                 submitting = false
             }
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .imePadding()
-                .padding(16.dp),
-        ) {
-            Text(
-                "AI 图片生成",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
+    CouiPage(
+        title = titleText,
+        snackbarHostState = snackbarHostState,
+        modifier = Modifier.imePadding(),
+    ) {
+        item(key = "subtitle") {
+            BasicText(
+                subtitleText,
+                style = COUITheme.textStyles.bodyM,
+                color = COUITheme.colorScheme.labelSecondary,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
-            Text(
-                "输入描述，生成属于你的图片",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
-            )
-
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-            ) {
+        }
+        item(key = "prompt") {
+            Card(modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
                 Column(Modifier.padding(16.dp)) {
-                    OutlinedTextField(
-                        value = prompt,
-                        onValueChange = { prompt = it },
-                        label = { Text("图片描述 prompt") },
-                        placeholder = { Text("例如：一只可爱的猫咪在草地上玩耍") },
-                        minLines = 4,
-                        maxLines = 8,
+                    BasicText(
+                        promptLabel,
+                        style = COUITheme.textStyles.bodyM,
+                        color = COUITheme.colorScheme.labelPrimary,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    TextField(
+                        state = prompt,
+                        label = promptPlaceholder,
                         modifier = Modifier.fillMaxWidth(),
                     )
-
-                    // 平台参数区：Android 用 COUI ChipTabRow / SegmentedControl，iOS 用 FilterChip
-                    CreateParamsSection(
-                        model = model, onModelChange = { model = it },
-                        ratio = ratio, onRatioChange = { ratio = it },
-                        size = size, onSizeChange = { size = it },
-                        quality = quality, onQualityChange = { quality = it },
-                    )
-
-                    SectionLabel("参考图 URL（可选，每行一个，仅支持 http/https）")
-                    OutlinedTextField(
-                        value = refUrls,
-                        onValueChange = { refUrls = it },
-                        placeholder = { Text("https://example.com/image-1.png") },
-                        minLines = 2,
-                        maxLines = 4,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Spacer(Modifier.height(20.dp))
-                    Button(
-                        onClick = { submit() },
-                        enabled = !submitting,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                    ) {
-                        if (submitting) {
-                            CircularProgressIndicator(
-                                modifier = Modifier
-                                    .width(20.dp)
-                                    .height(20.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                            )
-                        } else {
-                            Text("生成图片", style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
                 }
             }
-            Spacer(Modifier.height(24.dp))
         }
-
-        SnackbarHost(
-            hostState = snackbar,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+        item(key = "params") {
+            PreferenceCategory(paramCategory)
+            Card(modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp)) {
+                CardListGroup {
+                    item { OverlayDropdownPreference(title = modelLabel, items = MODELS.toList(), selectedIndex = MODELS.indexOf(model), onSelectedIndexChange = { model = MODELS[it] }) }
+                    item { OverlayDropdownPreference(title = ratioLabel, items = RATIOS.toList(), selectedIndex = RATIOS.indexOf(ratio), onSelectedIndexChange = { ratio = RATIOS[it] }) }
+                    item { OverlayDropdownPreference(title = sizeLabel, items = SIZES.toList(), selectedIndex = SIZES.indexOf(size), onSelectedIndexChange = { size = SIZES[it] }) }
+                    item { OverlayDropdownPreference(title = qualityLabel, items = QUALITIES.toList(), selectedIndex = QUALITIES.indexOf(quality), onSelectedIndexChange = { quality = QUALITIES[it] }) }
+                }
+            }
+            BasicText(
+                noteText,
+                style = COUITheme.textStyles.bodyS,
+                color = COUITheme.colorScheme.labelTertiary,
+                modifier = Modifier.padding(horizontal = 32.dp),
+            )
+        }
+        item(key = "ref") {
+            PreferenceCategory(refCategory)
+            Card(modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+                Column(Modifier.padding(16.dp)) {
+                    BasicText(
+                        refLabel,
+                        style = COUITheme.textStyles.bodyM,
+                        color = COUITheme.colorScheme.labelPrimary,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    TextField(
+                        state = refUrl,
+                        label = "https://example.com/image-1.png",
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+        item(key = "submit") {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                Button(
+                    onClick = { submit() },
+                    enabled = !submitting,
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                ) {
+                    BasicText(
+                        if (submitting) submittingText else submitText,
+                        style = COUITheme.textStyles.buttonM,
+                    )
+                }
+            }
+        }
     }
 }
 
-/** 参数选择区（模型/比例/分辨率/质量），平台各自实现 */
+// stringResource 是 @Composable，页面顶部统一取值后供回调使用
 @Composable
-expect fun CreateParamsSection(
-    model: String, onModelChange: (String) -> Unit,
-    ratio: String, onRatioChange: (String) -> Unit,
-    size: String, onSizeChange: (String) -> Unit,
-    quality: String, onQualityChange: (String) -> Unit,
-)
-
-/** 参数分组标题（平台实现共用） */
-@Composable
-internal fun SectionLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
-    )
-}
+private fun stringResourceUi(id: StringResource): String = org.jetbrains.compose.resources.stringResource(id)

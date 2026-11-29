@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_title">GPT Image Studio</string>
+
+    <string name="tab_create">Create</string>
+    <string name="tab_works">Works</string>
+    <string name="tab_profile">Me</string>
+
+    <string name="login_subtitle_login">Sign in to start creating</string>
+    <string name="login_subtitle_register">Create your account and start creating</string>
+    <string name="login_subtitle_setup">The platform is not open yet, please come back later</string>
+    <string name="login_username">Username</string>
+    <string name="login_password">Password</string>
+    <string name="login_confirm_password">Confirm password</string>
+    <string name="login_submit">Sign in</string>
+    <string name="login_submit_register">Sign up and continue</string>
+    <string name="login_switch_register">No account? Sign up</string>
+    <string name="login_switch_login">Have an account? Sign in</string>
+    <string name="login_err_username">Enter a username (2–32 characters)</string>
+    <string name="login_err_password">Password must be at least 6 characters</string>
+    <string name="login_err_confirm">Passwords do not match</string>
+    <string name="err_network">Network error, check the network and server address</string>
+
+    <string name="create_title">Create</string>
+    <string name="create_subtitle">Describe it and get your image</string>
+    <string name="create_prompt_label">Prompt</string>
+    <string name="create_prompt_placeholder">A cute cat playing on the grass</string>
+    <string name="create_param_category">Generation</string>
+    <string name="create_param_model">Model</string>
+    <string name="create_param_ratio">Aspect ratio</string>
+    <string name="create_param_size">Resolution</string>
+    <string name="create_param_quality">Quality</string>
+    <string name="create_param_note">Resolution (1K/2K/4K) and quality tiers are billed differently</string>
+    <string name="create_ref_category">Reference image (optional)</string>
+    <string name="create_ref_label">Reference image URL</string>
+    <string name="create_submit">Generate image</string>
+    <string name="create_submitting">Submitting…</string>
+    <string name="create_submitted">Task submitted, generating…</string>
+    <string name="create_err_prompt">Enter an image description first</string>
+
+    <string name="works_title">Works</string>
+    <string name="works_empty_title">No works yet</string>
+    <string name="works_empty_subtitle">Submit your first task on the Create tab</string>
+    <string name="works_empty_action">Go create</string>
+    <string name="works_status_done">Done</string>
+    <string name="works_status_generating">Generating</string>
+    <string name="works_status_failed">Failed</string>
+    <string name="works_generating_pct">Generating %1$d%%</string>
+    <string name="works_detail_title">Work details</string>
+    <string name="works_err_prefix">Failed to load</string>
+    <string name="works_close">Close</string>
+    <string name="works_err_prefix">Failed to load</string>
+
+    <string name="profile_title">Me</string>
+    <string name="profile_category_account">Account</string>
+    <string name="profile_logout">Sign out</string>
+    <string name="profile_logout_footer">You will need to sign in again to keep using the app</string>
+    <string name="profile_about">About</string>
+    <string name="profile_version">Version</string>
+    <string name="profile_about_footer">GPT Image Studio · KMP (Compose) client</string>
+
+    <string name="crash_title">The app crashed last time</string>
+    <string name="crash_hint">Please send the full stack trace below to the developer</string>
+    <string name="crash_clear">Clear the log and continue</string>
+</resources>

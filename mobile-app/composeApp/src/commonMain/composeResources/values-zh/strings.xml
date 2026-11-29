@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_title">GPT Image Studio</string>
+
+    <string name="tab_create">创作</string>
+    <string name="tab_works">作品</string>
+    <string name="tab_profile">我的</string>
+
+    <string name="login_subtitle_login">登录后开始你的 AI 创作</string>
+    <string name="login_subtitle_register">创建你的账号，开始 AI 创作</string>
+    <string name="login_subtitle_setup">平台尚未开放，请稍后再来</string>
+    <string name="login_username">用户名</string>
+    <string name="login_password">密码</string>
+    <string name="login_confirm_password">确认密码</string>
+    <string name="login_submit">登录</string>
+    <string name="login_submit_register">注册并进入</string>
+    <string name="login_switch_register">没有账号？立即注册</string>
+    <string name="login_switch_login">已有账号？去登录</string>
+    <string name="login_err_username">请输入用户名（2-32 位）</string>
+    <string name="login_err_password">密码至少 6 位</string>
+    <string name="login_err_confirm">两次输入的密码不一致</string>
+    <string name="err_network">网络请求失败，请检查网络与服务器地址</string>
+
+    <string name="create_title">创作</string>
+    <string name="create_subtitle">输入描述，生成属于你的图片</string>
+    <string name="create_prompt_label">图片描述 prompt</string>
+    <string name="create_prompt_placeholder">例如：一只可爱的猫咪在草地上玩耍</string>
+    <string name="create_param_category">生成参数</string>
+    <string name="create_param_model">模型</string>
+    <string name="create_param_ratio">画面比例</string>
+    <string name="create_param_size">分辨率</string>
+    <string name="create_param_quality">质量</string>
+    <string name="create_param_note">不同分辨率（1K/2K/4K）与质量档位计费不同</string>
+    <string name="create_ref_category">参考图（可选）</string>
+    <string name="create_ref_label">参考图 URL</string>
+    <string name="create_submit">生成图片</string>
+    <string name="create_submitting">提交中…</string>
+    <string name="create_submitted">任务已提交，正在生成…</string>
+    <string name="create_err_prompt">请先输入图片描述</string>
+
+    <string name="works_title">作品</string>
+    <string name="works_empty_title">还没有作品</string>
+    <string name="works_empty_subtitle">去「创作」页生成你的第一张图片吧</string>
+    <string name="works_empty_action">去创作</string>
+    <string name="works_status_done">已完成</string>
+    <string name="works_status_generating">生成中</string>
+    <string name="works_status_failed">失败</string>
+    <string name="works_generating_pct">生成中 %1$d%%</string>
+    <string name="works_detail_title">作品详情</string>
+    <string name="works_err_prefix">加载失败</string>
+    <string name="works_close">关闭</string>
+    <string name="works_err_prefix">加载失败</string>
+
+    <string name="profile_title">我的</string>
+    <string name="profile_category_account">账号</string>
+    <string name="profile_logout">退出登录</string>
+    <string name="profile_logout_footer">退出后需重新登录才能继续使用</string>
+    <string name="profile_about">关于</string>
+    <string name="profile_version">版本</string>
+    <string name="profile_about_footer">GPT Image Studio · KMP (Compose) 客户端</string>
+
+    <string name="crash_title">App 上次启动时崩溃了</string>
+    <string name="crash_hint">请把下面的报错完整截图/复制发给开发者</string>
+    <string name="crash_clear">清除日志并继续启动</string>
+</resources>
