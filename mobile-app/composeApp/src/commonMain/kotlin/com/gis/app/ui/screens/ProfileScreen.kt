@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import com.gis.app.resources.Res
 import com.gis.app.resources.profile_about
 import com.gis.app.resources.profile_about_footer
+import com.gis.app.resources.profile_appearance
 import com.gis.app.resources.profile_category_account
 import com.gis.app.resources.profile_theme_mode
 import com.gis.app.resources.profile_logout
@@ -27,6 +28,7 @@ import io.github.suqi8.coui.kmp.basic.CardListGroup
 import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
 import io.github.suqi8.coui.kmp.preference.PreferenceCategory
 import io.github.suqi8.coui.kmp.theme.COUITheme
+import org.jetbrains.compose.resources.stringResource
 
 /** 「我的」页：COUI 设置页风格（分组卡片 + 偏好行）+ 外观设置 */
 @Composable

@@ -6,7 +6,7 @@ import android.os.Looper
 import com.gis.app.platform.initPreferenceStore
 import com.gis.app.platform.setupCrashCapture
 import com.gis.app.update.GisUpdateHost
-import com.taotao.music.hotfix.HotUpdate
+import com.taotao.music.update.HotUpdate
 import com.taotao.music.update.HotUpdateSession
 
 class GisApplication : Application() {
