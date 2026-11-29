@@ -46,10 +46,10 @@ kotlin {
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor3)
             // COUI 2.x（ColorOS 17 风格，Compose Multiplatform：Android/iOS/桌面/Web 全支持）
+            // 注：coui-blur 要求 minSdk 33 且当前未使用（材质模糊走不透明回退），故不引入
             implementation(libs.coui.ui)
             implementation(libs.coui.preference)
             implementation(libs.coui.icons)
-            implementation(libs.coui.blur)
         }
     }
 }
