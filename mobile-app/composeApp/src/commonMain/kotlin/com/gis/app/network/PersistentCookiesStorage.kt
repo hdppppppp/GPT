@@ -1,11 +1,11 @@
 package com.gis.app.network
 
 import com.gis.app.platform.PreferenceStore
+import io.ktor.client.plugins.cookies.CookieStorage
 import io.ktor.http.Cookie
-import io.ktor.http.GMTDate
-import io.ktor.http.Url
 import io.ktor.http.CookieEncoding
-import io.ktor.http.cookies.CookieStorage
+import io.ktor.http.Url
+import io.ktor.util.date.GMTDate
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -16,7 +16,7 @@ import kotlinx.coroutines.sync.withLock
 class PersistentCookiesStorage(
     private val store: PreferenceStore,
     private val storageKey: String = "http_cookies",
-) : CookiesStorage {
+) : CookieStorage {
 
     private val mutex = Mutex()
     private val cookies = mutableListOf<Cookie>()
@@ -61,7 +61,8 @@ class PersistentCookiesStorage(
         ensureLoaded()
         val now = GMTDate().timestamp
         cookies.filter { c ->
-            (c.expires == null || c.expires.timestamp > now) &&
+            val exp = c.expires?.timestamp
+            (exp == null || exp > now) &&
                 requestUrl.host.endsWith(c.domain.removePrefix(".")) &&
                 requestUrl.encodedPath.startsWith(c.path.ifEmpty { "/" })
         }
