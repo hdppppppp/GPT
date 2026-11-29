@@ -51,6 +51,8 @@
     <string name="works_close">Close</string>
 
     <string name="profile_title">Me</string>
+    <string name="profile_appearance">Appearance</string>
+    <string name="profile_dark_mode">Dark mode</string>
     <string name="profile_category_account">Account</string>
     <string name="profile_logout">Sign out</string>
     <string name="profile_logout_footer">You will need to sign in again to keep using the app</string>

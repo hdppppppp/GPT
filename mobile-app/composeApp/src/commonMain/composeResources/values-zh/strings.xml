@@ -51,6 +51,8 @@
     <string name="works_close">关闭</string>
 
     <string name="profile_title">我的</string>
+    <string name="profile_appearance">外观</string>
+    <string name="profile_dark_mode">深色模式</string>
     <string name="profile_category_account">账号</string>
     <string name="profile_logout">退出登录</string>
     <string name="profile_logout_footer">退出后需重新登录才能继续使用</string>

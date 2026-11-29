@@ -8,6 +8,7 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import com.gis.app.platform.PreferenceStore
 import kotlinx.serialization.json.*
 import kotlinx.serialization.Serializable
 
@@ -15,9 +16,6 @@ import kotlinx.serialization.Serializable
 var baseUrl: String = "http://192.168.31.10:3000"
 
 class ApiException(message: String, val statusCode: Int) : Exception(message)
-
-/** 会话 Cookie 存储：保留引用以便退出登录时清空 */
-val sessionCookies = AcceptAllCookiesStorage()
 
 private val json = Json {
     ignoreUnknownKeys = true
@@ -31,7 +29,7 @@ val apiClient: HttpClient by lazy {
             json(json)
         }
         install(HttpCookies) {
-            storage = sessionCookies
+            storage = PersistentCookiesStorage(PreferenceStore)
         }
     }
 }

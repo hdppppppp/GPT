@@ -1,5 +1,6 @@
 package com.gis.app.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import com.gis.app.resources.Res
 import com.gis.app.resources.profile_about
 import com.gis.app.resources.profile_about_footer
 import com.gis.app.resources.profile_category_account
+import com.gis.app.resources.profile_dark_mode
 import com.gis.app.resources.profile_logout
 import com.gis.app.resources.profile_logout_footer
 import com.gis.app.resources.profile_title
@@ -21,13 +23,38 @@ import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.CardListGroup
 import io.github.suqi8.coui.kmp.preference.PreferenceCategory
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import org.jetbrains.compose.resources.stringResource
 
-/** 「我的」页：COUI 设置页风格（分组卡片 + 偏好行） */
+/** 「我的」页：COUI 设置页风格（分组卡片 + 偏好行）+ 外观设置 */
 @Composable
-fun ProfileScreen(username: String, onLogout: () -> Unit) {
+fun ProfileScreen(
+    username: String,
+    isDark: Boolean,
+    onToggleDark: (Boolean) -> Unit,
+    onLogout: () -> Unit,
+) {
     CouiPage(title = stringResource(Res.string.profile_title)) {
+        item(key = "appearance-title") {
+            PreferenceCategory(stringResource(Res.string.profile_appearance))
+        }
+        item(key = "appearance-card") {
+            Card(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 4.dp),
+            ) {
+                CardListGroup {
+                    item {
+                        SwitchPreference(
+                            checked = isDark,
+                            onCheckedChange = { onToggleDark(it) },
+                            title = stringResource(Res.string.profile_dark_mode),
+                        )
+                    }
+                }
+            }
+        }
         item(key = "account-title") {
             PreferenceCategory(stringResource(Res.string.profile_category_account))
         }

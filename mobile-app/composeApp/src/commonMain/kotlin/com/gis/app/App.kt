@@ -22,11 +22,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gis.app.network.ApiException
 import com.gis.app.network.GisApi
+import com.gis.app.platform.PreferenceStore
 import com.gis.app.platform.clearCrashLog
 import com.gis.app.platform.readCrashLog
 import com.gis.app.resources.Res
@@ -56,8 +56,11 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun App() {
-    // COUI 主题：固定深色 + 紫色种子 Monet 动态配色（ColorOS 17 观感）
-    val controller = remember { ThemeController(ColorSchemeMode.MonetDark, keyColor = Color(0xFFA78BFA)) }
+    // 深色/亮色模式持久化（默认深色）
+    var isDark by remember { mutableStateOf(PreferenceStore.get("color_mode") != "light") }
+    val controller = remember(isDark) {
+        ThemeController(if (isDark) ColorSchemeMode.Dark else ColorSchemeMode.Light)
+    }
     COUITheme(controller = controller) {
         // 上次启动如果崩溃了，先把堆栈显示出来（供远程排障）
         var crashLog by remember { mutableStateOf(readCrashLog()) }
@@ -70,13 +73,16 @@ fun App() {
                 },
             )
         } else {
-            MainContent()
+            MainContent(isDark = isDark, onToggleDark = { dark ->
+                isDark = dark
+                PreferenceStore.put("color_mode", if (dark) "dark" else "light")
+            })
         }
     }
 }
 
 @Composable
-private fun MainContent() {
+private fun MainContent(isDark: Boolean, onToggleDark: (Boolean) -> Unit) {
     // null = 启动探测中：调一次任务接口判断本地会话 Cookie 是否仍有效
     var loggedIn by remember { mutableStateOf<Boolean?>(null) }
     var username by remember { mutableStateOf("") }
@@ -120,7 +126,12 @@ private fun MainContent() {
                     when (tab) {
                         AppTab.Create -> CreateScreen(onCreated = { tab = AppTab.Works })
                         AppTab.Works -> WorksScreen(onGoCreate = { tab = AppTab.Create })
-                        AppTab.Profile -> ProfileScreen(username = username, onLogout = { doLogout() })
+                        AppTab.Profile -> ProfileScreen(
+                            username = username,
+                            isDark = isDark,
+                            onToggleDark = onToggleDark,
+                            onLogout = { doLogout() },
+                        )
                     }
                 },
             )
