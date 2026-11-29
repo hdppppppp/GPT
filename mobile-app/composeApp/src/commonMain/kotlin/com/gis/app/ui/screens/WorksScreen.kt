@@ -32,7 +32,6 @@ import com.gis.app.network.TaskDto
 import com.gis.app.resources.*
 import com.gis.app.ui.coui.CouiPage
 import com.gis.app.ui.coui.couiTextStyle
-import com.gis.app.ui.coui.panelBlur
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.EmptyState
 import io.github.suqi8.coui.kmp.basic.LinearProgressIndicator
@@ -78,7 +77,7 @@ fun WorksScreen(onGoCreate: () -> Unit) {
         }
     }
 
-    val blur = panelBlur(MaterialBlurDefaults::dialog)
+    // COUI 2.1.0 的面板模糊桥接 API 尚不稳定，对话框使用不透明回退样式
     val detailTitle = stringResource(Res.string.works_detail_title)
     val closeText = stringResource(Res.string.works_close)
 
@@ -91,9 +90,6 @@ fun WorksScreen(onGoCreate: () -> Unit) {
                     show = true,
                     title = detailTitle,
                     summary = current.prompt,
-                    backgroundModifier = blur?.backgroundModifier ?: Modifier,
-                    backgroundColor = blur?.backgroundColor ?: DialogDefaults.backgroundColor(),
-                    materialStroke = blur != null,
                     onDismissRequest = { detailTask = null },
                 ) {
                     if (current.status == "SUCCESS") {

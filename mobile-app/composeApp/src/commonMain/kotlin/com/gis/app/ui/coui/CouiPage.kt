@@ -146,6 +146,7 @@ fun CouiPage(
     actions: @Composable RowScope.() -> Unit = {},
     snackbarHostState: SnackbarHostState? = null,
     listState: LazyListState = rememberLazyListState(),
+    overlays: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
     CouiPageScaffold(
@@ -172,6 +173,8 @@ fun CouiPage(
                 adapter = rememberScrollBarAdapter(listState),
                 modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
             )
+            // 页面浮层（对话框等）：与列表同级，避免随列表项滚出视野而被销毁
+            overlays()
         }
     }
 }

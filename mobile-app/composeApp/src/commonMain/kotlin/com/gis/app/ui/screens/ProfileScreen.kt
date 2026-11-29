@@ -16,11 +16,13 @@ import com.gis.app.resources.profile_logout_footer
 import com.gis.app.resources.profile_title
 import com.gis.app.resources.profile_version
 import com.gis.app.ui.coui.CouiPage
+import com.gis.app.ui.coui.couiTextStyle
 import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.CardListGroup
 import io.github.suqi8.coui.kmp.preference.PreferenceCategory
 import io.github.suqi8.coui.kmp.theme.COUITheme
+import org.jetbrains.compose.resources.stringResource
 
 /** 「我的」页：COUI 设置页风格（分组卡片 + 偏好行） */
 @Composable
@@ -71,8 +73,7 @@ fun ProfileScreen(username: String, onLogout: () -> Unit) {
                             endActions = {
                                 BasicText(
                                     "1.0",
-                                    style = COUITheme.textStyles.bodyM,
-                                    color = COUITheme.colorScheme.labelTertiary,
+                                    style = couiTextStyle(COUITheme.textStyles.bodyM, COUITheme.colorScheme.labelTertiary),
                                 )
                             },
                         )
