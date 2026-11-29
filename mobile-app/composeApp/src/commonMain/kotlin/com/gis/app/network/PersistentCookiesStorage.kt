@@ -1,8 +1,8 @@
 package com.gis.app.network
 
 import com.gis.app.platform.PreferenceStore
+import io.ktor.client.plugins.cookies.CookiesStorage
 import io.ktor.http.Cookie
-import io.ktor.http.CookieStorage
 import io.ktor.http.Url
 import io.ktor.util.date.GMTDate
 import kotlinx.coroutines.sync.Mutex
@@ -15,7 +15,7 @@ import kotlinx.coroutines.sync.withLock
 class PersistentCookiesStorage(
     private val store: PreferenceStore,
     private val storageKey: String = "http_cookies",
-) : CookieStorage {
+) : CookiesStorage {
 
     private val mutex = Mutex()
     private val cookies = mutableListOf<Cookie>()

@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import com.gis.app.resources.Res
 import com.gis.app.resources.profile_about
 import com.gis.app.resources.profile_about_footer
+import com.gis.app.resources.profile_appearance
 import com.gis.app.resources.profile_category_account
 import com.gis.app.resources.profile_dark_mode
 import com.gis.app.resources.profile_logout
