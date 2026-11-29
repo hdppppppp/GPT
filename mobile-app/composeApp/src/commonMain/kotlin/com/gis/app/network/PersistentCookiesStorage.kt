@@ -60,17 +60,18 @@ class PersistentCookiesStorage(
         val now = GMTDate().timestamp
         cookies.filter { c ->
             val exp = c.expires?.timestamp
+            val domain = c.domain?.removePrefix(".") ?: ""
             (exp == null || exp > now) &&
-                requestUrl.host.endsWith(c.domain.removePrefix(".")) &&
-                requestUrl.encodedPath.startsWith(c.path.ifEmpty { "/" })
+                requestUrl.host.endsWith(domain) &&
+                requestUrl.encodedPath.startsWith(c.path ?: "/")
         }
     }
 
     override suspend fun addCookie(requestUrl: Url, cookie: Cookie) = mutex.withLock {
         ensureLoaded()
         val effective = cookie.copy(
-            domain = cookie.domain.ifEmpty { requestUrl.host },
-            path = cookie.path.ifEmpty { "/" },
+            domain = cookie.domain ?: requestUrl.host,
+            path = cookie.path ?: "/",
         )
         cookies.removeAll { it.name == effective.name }
         cookies.add(effective)
