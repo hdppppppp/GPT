@@ -1,9 +1,8 @@
 package com.gis.app.network
 
 import com.gis.app.platform.PreferenceStore
-import io.ktor.client.plugins.cookies.CookieStorage
 import io.ktor.http.Cookie
-import io.ktor.http.CookieEncoding
+import io.ktor.http.CookieStorage
 import io.ktor.http.Url
 import io.ktor.util.date.GMTDate
 import kotlinx.coroutines.sync.Mutex
@@ -35,7 +34,6 @@ class PersistentCookiesStorage(
                             value = parts[1],
                             domain = parts[2],
                             path = parts[3],
-                            encoding = CookieEncoding.Raw,
                             expires = GMTDate(parts[4].toLongOrNull() ?: Long.MAX_VALUE),
                         )
                     }
